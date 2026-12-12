@@ -34,11 +34,11 @@ nav button{font-size:clamp(1.1rem,4.5vw,1.8rem);font-weight:800;padding:14px 4px
 #game header{display:flex;justify-content:space-between}
 #game header button{font-size:1.8rem;width:56px;height:56px;background:#fff}
 #ask{font-size:min(6vh,8vw);font-weight:900;padding:10px;background:#ffd23f}
-#choices{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px}
-.choice{width:min(21vh,62vw);height:min(21vh,62vw);background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(13vh,38vw)}
+#choices{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols,2),auto);place-content:center;gap:min(3vh,4vw)}
+.choice{width:min(24vh,40vw);height:min(24vh,40vw);background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(14vh,24vw)}
 .choice img,.choice svg{width:70%;height:70%;pointer-events:none}
 .choice.right{background:#b9f6ca;outline:8px solid #2fbf5b}
-@media (orientation:landscape){#choices{flex-direction:row}.choice{width:min(46vh,27vw);height:min(46vh,27vw);font-size:min(28vh,16vw)}}
+@media (orientation:landscape){#choices{grid-template-columns:repeat(var(--n,3),auto)}.choice{width:min(42vh,21vw);height:min(42vh,21vw);font-size:min(25vh,13vw)}}
 #again{background:#80ed99}#next{background:#ffd23f}
 @media (orientation:landscape) and (max-height:600px){
 #stage{flex-direction:row;gap:4vw}#letter{font-size:40vh}#pic{width:52vh;height:52vh}#art{font-size:32vh}#art svg,#art img{width:38vh;height:38vh}#name{max-width:28vw;font-size:min(10vh,5vw)}}
@@ -48,20 +48,52 @@ nav button{font-size:clamp(1.1rem,4.5vw,1.8rem);font-weight:800;padding:14px 4px
 @keyframes bounce{30%{transform:translateY(-14%) scale(1.05)}55%{transform:translateY(0) scale(1.1,.9)}75%{transform:translateY(-6%)}}
 @keyframes wiggle{20%,60%{transform:rotate(-14deg)}40%,80%{transform:rotate(14deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.pop,.bounce,.wiggle,.spin{animation-duration:.01s}}
+#letter{background:none;box-shadow:none;padding:0 16px}
+#name{background:#fff;padding:4px 24px;box-shadow:0 5px 0 #0002}
+#name::after{content:" 🔊";font-size:.55em}
+#parents{display:block;margin:20px auto 8px;padding:10px 20px;font-size:1rem;background:#fff;touch-action:none}
+#parents.holding{background:#ffd23f;transition:background 1.5s}
+#info{background:#fff;border-radius:24px;padding:20px;line-height:1.5;font-family:system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+#info h2,#info h3{margin:14px 0 4px}#info ul{padding-left:20px}#info p{margin:4px 0}
+#iback,#reset{padding:10px 18px;background:#ffd23f;font-weight:700}#reset{margin-top:14px}
+#status{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:1.2rem;background:#fff9;border-radius:20px;padding:4px 14px}
+#stars{letter-spacing:4px;font-size:1.5rem;color:#f5a400}
+#cheer{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff4c2ee;text-align:center;font-weight:900;font-size:min(8vw,6vh)}
+#cheer div{font-size:min(40vw,34vh);animation:spin 1.2s ease-out}
+section{animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+h1{color:#ff4d6d;letter-spacing:.1em;text-shadow:0 4px 0 #fff}
+@media (prefers-reduced-motion:reduce){section,#cheer div{animation:none!important}.pop,.bounce,.wiggle,.spin{animation-duration:.01s}}
 </style></head><body><main>
-<section id="home"><h1>A B C</h1><button id="find" type="button">🔎 Find it!</button><div id="grid"></div></section>
+<section id="home"><h1>A B C</h1><button id="find" type="button">🔎 Find it!</button><div id="grid"></div><button id="parents" type="button">👪 For parents (press and hold)</button></section>
+<section id="info" hidden>
+  <button id="iback" type="button">🏠 Back</button>
+  <h2>For parents</h2>
+  <h3>What your child can practise</h3>
+  <ul><li>Recognising capital letters.</li><li>Linking a letter with familiar words and its common sound.</li><li>Listening, looking and choosing in the Find it! game.</li></ul>
+  <p>This is a simple practice app, not a tested learning programme. It works best when you play together.</p>
+  <h3>Ideas to try</h3>
+  <ul><li>Say the word together, then find the real thing at home.</li><li>Tap the big letter to hear its sound, and the word to hear it again.</li><li>Keep sessions short, and stop while it is still fun.</li></ul>
+  <h3>Find it! levels</h3>
+  <p>Level 1 has 2 pictures, level 2 has 3, level 3 has 4. Level 4 asks for something that starts with a letter. Five stars move up a level.</p>
+  <h3>Privacy and safety</h3>
+  <p>No ads, purchases, accounts, tracking or links to other sites. Stars and level are saved only on this device. The voice comes from your device, so it can sound different on each one. The company hosting the website may log visits.</p>
+  <p>The World Health Organization advises no more than 1 hour of screen time a day for ages 2 to 4, and less is better.</p>
+  <button id="reset" type="button">Reset stars and level</button>
+</section>
 <section id="game" hidden>
   <header><button id="gback" type="button" aria-label="All letters">🏠</button><button id="gsound" type="button" aria-label="Sound">🔊</button></header>
+  <div id="status"><span id="level"></span><span id="stars" role="img"></span></div>
   <button id="ask" type="button" aria-live="polite"></button>
   <div id="choices"></div>
+  <div id="cheer" hidden><div>🌟</div><p></p></div>
 </section>
 <section id="play" hidden>
   <button id="sound" type="button" aria-label="Sound" aria-pressed="true">🔊</button>
   <div id="stage">
-    <div id="letter"></div>
+    <button id="letter" type="button"></button>
     <button id="pic" type="button"><span id="art"></span></button>
-    <div id="name" aria-live="polite"></div>
+    <button id="name" type="button" aria-live="polite"></button>
   </div>
   <nav><button id="back" aria-label="All letters">🏠</button><button id="again">🎲 Object</button><button id="next">Letter ➡️</button></nav>
 </section></main>
@@ -96,33 +128,64 @@ const picture = art => art[0] === '@' ? DRAWINGS[art.slice(1)] : IMAGES[art] ? `
 
 // Find it game: three pictures, no score and no timer. Only clearly different, familiar things.
 const FIND = 'Apple|Aeroplane|Ball|Banana|Butterfly|Bus|Balloon|Cat|Car|Cow|Cake|Dog|Duck|Elephant|Egg|Fish|Frog|Flower|Giraffe|House|Horse|Hat|Ice cream|Key|Kite|Lion|Leaf|Monkey|Moon|Mango|Orange|Owl|Peacock|Pig|Rabbit|Rainbow|Sun|Star|Snake|Spoon|Tiger|Tree|Train|Turtle|Umbrella|Watch|Zebra|Auto|Coconut|Diya|Lotus'.split('|');
-let target, choices = [], timer, solved = false;
+let target, choices = [], timer, solved = false, level = 1, stars = 0;
+try { const s = JSON.parse(localStorage.getItem('abc-progress')); level = Math.min(4, Math.max(1, s.level|0)); stars = Math.min(4, Math.max(0, s.stars|0)); } catch {}
+const save = () => { try { localStorage.setItem('abc-progress', JSON.stringify({level, stars})); } catch {} };
 const random = list => list[Math.random()*list.length|0];
-const question = () => `Where is the ${target.name.toLowerCase()}?`;
+const question = () => level === 4 ? `Find something that starts with ${target.letter}.` : `Where is the ${target.name.toLowerCase()}?`;
+function status(){
+  $('level').textContent = `Level ${level}`;
+  $('stars').textContent = '★'.repeat(stars) + '☆'.repeat(5-stars);
+  $('stars').setAttribute('aria-label', `${stars} of 5 stars`);
+}
 function round(){
-  const pool = LETTERS.flatMap(items).filter(o => FIND.includes(o.name) && o.name !== target?.name);
-  choices = [];
-  while (choices.length < 3) { const o = random(pool); if (!choices.includes(o)) choices.push(o); }
-  target = random(choices); solved = false;
+  const pool = LETTERS.flatMap(l => items(l).map(o => ({...o, letter:l}))).filter(o => FIND.includes(o.name));
+  const count = [2,3,4,4][level-1], previous = target?.name;
+  target = random(pool.filter(o => o.name !== previous)); choices = [target];
+  while (choices.length < count) {
+    const o = random(pool);
+    // different first letters, so level 4 has exactly one right answer
+    if (!choices.some(c => c.letter === o.letter)) choices.push(o);
+  }
+  choices.sort(() => Math.random() - .5); solved = false; $('cheer').hidden = true; status();
   $('ask').textContent = question() + ' 🔊';
+  $('choices').style.setProperty('--n', count);
   $('choices').replaceChildren(...choices.map(o => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'choice pop'; b.innerHTML = picture(o.art); b.setAttribute('aria-label', o.name);
-    b.onclick = () => {
-      if (solved) return;
-      if (o === target) {
-        solved = true; b.classList.add('right'); animate(b, 'bounce');
-        $('ask').textContent = `Yes! ${o.name} 🎉`; speak(`Yes! ${o.name}. Well done!`);
-        timer = setTimeout(round, 2800);
-      } else { animate(b, 'wiggle'); speak(`That is the ${o.name.toLowerCase()}. ${question()}`); }
-    };
+    b.onclick = () => (o === target ? correct(b, o) : wrong(b, o));
     return b;
   }));
   speak(question());
 }
+function correct(button, o){
+  if (solved) return;
+  solved = true; button.classList.add('right'); animate(button, 'bounce');
+  stars++; status(); $('ask').textContent = `Yes! ${o.name} ⭐`;
+  if (stars < 5) { save(); speak(`Yes! ${o.name}. You got a star!`); timer = setTimeout(round, 2800); return; }
+  const top = level === 4;
+  const message = top ? 'Super star!' : `Level ${level+1}!`;
+  stars = 0; level = Math.min(4, level+1); save();
+  speak(`Yes! ${o.name}. Five stars! Well done!`);
+  timer = setTimeout(() => {
+    $('cheer').querySelector('p').textContent = message; $('cheer').hidden = false;
+    timer = setTimeout(round, 2500);
+  }, 1500);
+}
+function wrong(button, o){
+  if (solved) return;
+  animate(button, 'wiggle');
+  const hint = level === 4 ? `${o.name} starts with ${o.letter}.` : `That is the ${o.name.toLowerCase()}.`;
+  speak(`${hint} ${question()}`);
+}
+
+// Common letter sounds, spelled so a device voice can attempt them. Fixed examples with regular spelling.
+const SOUNDS = {A:['ah','Apple'],B:['buh','Ball'],C:['kuh','Cat'],D:['duh','Dog'],E:['eh','Egg'],F:['fff','Fish'],G:['guh','Goat'],H:['huh','Hat'],I:['ih','Insect'],J:['juh','Jet'],K:['kuh','Kite'],L:['lll','Lion'],M:['mmm','Moon'],N:['nnn','Nose'],O:['o','Octopus'],P:['puh','Pig'],Q:['kwuh','Queen'],R:['rrr','Rabbit'],S:['sss','Sun'],T:['tuh','Tiger'],U:['uh','Umbrella'],V:['vvv','Van'],W:['wuh','Watch'],X:['ks','Box'],Y:['yuh','Yo-yo'],Z:['zzz','Zebra']};
+const letterSound = l => `${l} says ${SOUNDS[l][0]}, as in ${SOUNDS[l][1]}.`;
+
 function goHome(){
   clearTimeout(timer); window.speechSynthesis?.cancel(); window.NativeTTS?.stop();
-  $('play').hidden = true; $('game').hidden = true; $('home').hidden = false;
+  $('play').hidden = true; $('game').hidden = true; $('info').hidden = true; $('cheer').hidden = true; $('home').hidden = false; scrollTo(0,0);
 }
 
 function show(l){
@@ -130,7 +193,7 @@ function show(l){
   const pool = items(l).filter(o => o.name !== last[l]);
   const o = pool[Math.random()*pool.length|0];
   last[l] = o.name;
-  clearTimeout(timer); $('home').hidden = true; $('game').hidden = true; $('play').hidden = false;
+  clearTimeout(timer); $('info').hidden = true; $('cheer').hidden = true; $('home').hidden = true; $('game').hidden = true; $('play').hidden = false;
   $('letter').textContent = l; $('name').textContent = o.name;
   $('art').innerHTML = picture(o.art);
   $('pic').setAttribute('aria-label', o.name);
@@ -152,8 +215,20 @@ $('gsound').onclick = () => { toggleSound(); speak(question()); };
 $('back').onclick = goHome; $('gback').onclick = goHome;
 $('find').onclick = () => { $('home').hidden = true; $('game').hidden = false; scrollTo(0,0); round(); };
 $('ask').onclick = () => speak(question());
+$('letter').onclick = () => { animate($('letter'), 'bounce'); speak(letterSound(current)); };
+$('name').onclick = () => speak(last[current]);
+// Parent page opens only after a 1.5 second hold (or a keyboard press).
+let hold;
+const openInfo = () => { $('parents').classList.remove('holding'); $('home').hidden = true; $('info').hidden = false; scrollTo(0,0); };
+const release = () => { clearTimeout(hold); $('parents').classList.remove('holding'); };
+$('parents').onpointerdown = () => { release(); $('parents').classList.add('holding'); hold = setTimeout(openInfo, 1500); };
+for (const e of ['pointerup','pointerleave','pointercancel']) $('parents').addEventListener(e, release);
+$('parents').onclick = e => { if (e.detail === 0) openInfo(); };
+$('parents').oncontextmenu = e => e.preventDefault();
+$('iback').onclick = goHome;
+$('reset').onclick = () => { level = 1; stars = 0; save(); $('reset').textContent = 'Done ✔'; };
 $('pic').onclick = () => { animate($('pic'), ['bounce','wiggle','spin'][move++%3]); say(); };
 function goBack(){ if (!$('home').hidden) return false; goHome(); return true; }
-addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (ALPHABET[k] && !e.ctrlKey && !e.metaKey) show(k); });
+addEventListener('keydown', e => { const k = e.key.toUpperCase(); if ($('info').hidden && ALPHABET[k] && !e.ctrlKey && !e.metaKey) show(k); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
