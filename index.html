@@ -29,6 +29,16 @@ h1{text-align:center;font-size:clamp(2rem,8vw,3.4rem)}
 nav{display:grid;grid-template-columns:1fr 2fr 2fr;gap:12px;padding-bottom:6px}
 nav button{font-size:clamp(1.1rem,4.5vw,1.8rem);font-weight:800;padding:14px 4px;background:#fff}
 #sound{position:absolute;right:calc(16px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:1;font-size:1.8rem;width:56px;height:56px;background:#fff}
+#find{display:block;margin:8px auto;padding:12px 32px;font-size:1.6rem;font-weight:800;background:#80ed99}
+#game{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#game header{display:flex;justify-content:space-between}
+#game header button{font-size:1.8rem;width:56px;height:56px;background:#fff}
+#ask{font-size:min(6vh,8vw);font-weight:900;padding:10px;background:#ffd23f}
+#choices{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px}
+.choice{width:min(21vh,62vw);height:min(21vh,62vw);background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(13vh,38vw)}
+.choice img,.choice svg{width:70%;height:70%;pointer-events:none}
+.choice.right{background:#b9f6ca;outline:8px solid #2fbf5b}
+@media (orientation:landscape){#choices{flex-direction:row}.choice{width:min(46vh,27vw);height:min(46vh,27vw);font-size:min(28vh,16vw)}}
 #again{background:#80ed99}#next{background:#ffd23f}
 @media (orientation:landscape) and (max-height:600px){
 #stage{flex-direction:row;gap:4vw}#letter{font-size:40vh}#pic{width:52vh;height:52vh}#art{font-size:32vh}#art svg,#art img{width:38vh;height:38vh}#name{max-width:28vw;font-size:min(10vh,5vw)}}
@@ -40,7 +50,12 @@ nav button{font-size:clamp(1.1rem,4.5vw,1.8rem);font-weight:800;padding:14px 4px
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.pop,.bounce,.wiggle,.spin{animation-duration:.01s}}
 </style></head><body><main>
-<section id="home"><h1>A B C</h1><div id="grid"></div></section>
+<section id="home"><h1>A B C</h1><button id="find" type="button">🔎 Find it!</button><div id="grid"></div></section>
+<section id="game" hidden>
+  <header><button id="gback" type="button" aria-label="All letters">🏠</button><button id="gsound" type="button" aria-label="Sound">🔊</button></header>
+  <button id="ask" type="button" aria-live="polite"></button>
+  <div id="choices"></div>
+</section>
 <section id="play" hidden>
   <button id="sound" type="button" aria-label="Sound" aria-pressed="true">🔊</button>
   <div id="stage">
@@ -64,28 +79,60 @@ function femaleVoice(){
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 // Uses the device's built-in voice, so there are no audio files or paid services.
-function say(){
+function speak(text){
+  window.speechSynthesis?.cancel(); window.NativeTTS?.stop();
+  if (!soundOn) return;
+  if (window.NativeTTS) return NativeTTS.speak(text);
   if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  if (!soundOn || !current) return;
-  const u = new SpeechSynthesisUtterance(`${current}, for ${last[current]}.`);
-  const v = femaleVoice();
+  const u = new SpeechSynthesisUtterance(text), v = femaleVoice();
   if (v) u.voice = v;
   u.lang = v ? v.lang : 'en-IN'; u.rate = 0.75; u.pitch = 1.1;
   speechSynthesis.speak(u);
 }
+const say = () => speak(`${current}, for ${last[current]}.`);
 const items = l => ALPHABET[l].split('|').map(s => { const i = s.indexOf(' '); return {art:s.slice(0,i), name:s.slice(i+1)}; });
 const animate = (el, c) => { el.classList.remove('pop','bounce','wiggle','spin'); void el.offsetWidth; el.classList.add(c); };
+const picture = art => art[0] === '@' ? DRAWINGS[art.slice(1)] : IMAGES[art] ? `<img src="${IMAGES[art]}" alt="">` : art;
+
+// Find it game: three pictures, no score and no timer. Only clearly different, familiar things.
+const FIND = 'Apple|Aeroplane|Ball|Banana|Butterfly|Bus|Balloon|Cat|Car|Cow|Cake|Dog|Duck|Elephant|Egg|Fish|Frog|Flower|Giraffe|House|Horse|Hat|Ice cream|Key|Kite|Lion|Leaf|Monkey|Moon|Mango|Orange|Owl|Peacock|Pig|Rabbit|Rainbow|Sun|Star|Snake|Spoon|Tiger|Tree|Train|Turtle|Umbrella|Watch|Zebra|Auto|Coconut|Diya|Lotus'.split('|');
+let target, choices = [], timer, solved = false;
+const random = list => list[Math.random()*list.length|0];
+const question = () => `Where is the ${target.name.toLowerCase()}?`;
+function round(){
+  const pool = LETTERS.flatMap(items).filter(o => FIND.includes(o.name) && o.name !== target?.name);
+  choices = [];
+  while (choices.length < 3) { const o = random(pool); if (!choices.includes(o)) choices.push(o); }
+  target = random(choices); solved = false;
+  $('ask').textContent = question() + ' 🔊';
+  $('choices').replaceChildren(...choices.map(o => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'choice pop'; b.innerHTML = picture(o.art); b.setAttribute('aria-label', o.name);
+    b.onclick = () => {
+      if (solved) return;
+      if (o === target) {
+        solved = true; b.classList.add('right'); animate(b, 'bounce');
+        $('ask').textContent = `Yes! ${o.name} 🎉`; speak(`Yes! ${o.name}. Well done!`);
+        timer = setTimeout(round, 2800);
+      } else { animate(b, 'wiggle'); speak(`That is the ${o.name.toLowerCase()}. ${question()}`); }
+    };
+    return b;
+  }));
+  speak(question());
+}
+function goHome(){
+  clearTimeout(timer); window.speechSynthesis?.cancel(); window.NativeTTS?.stop();
+  $('play').hidden = true; $('game').hidden = true; $('home').hidden = false;
+}
+
 function show(l){
   current = l;
   const pool = items(l).filter(o => o.name !== last[l]);
   const o = pool[Math.random()*pool.length|0];
   last[l] = o.name;
-  $('home').hidden = true; $('play').hidden = false;
+  clearTimeout(timer); $('home').hidden = true; $('game').hidden = true; $('play').hidden = false;
   $('letter').textContent = l; $('name').textContent = o.name;
-  if (o.art[0] === '@') $('art').innerHTML = DRAWINGS[o.art.slice(1)];
-  else if (IMAGES[o.art]) $('art').innerHTML = `<img src="${IMAGES[o.art]}" alt="">`;
-  else $('art').textContent = o.art;
+  $('art').innerHTML = picture(o.art);
   $('pic').setAttribute('aria-label', o.name);
   animate($('pic'), 'pop'); scrollTo(0,0); say();
 }
@@ -96,9 +143,17 @@ LETTERS.forEach((l,i) => {
 });
 $('again').onclick = () => show(current);
 $('next').onclick = () => show(LETTERS[(LETTERS.indexOf(current)+1)%26]);
-$('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? '🔊' : '🔇'; $('sound').setAttribute('aria-pressed', soundOn); say(); };
-$('back').onclick = () => { window.speechSynthesis?.cancel(); $('play').hidden = true; $('home').hidden = false; };
+function toggleSound(){
+  soundOn = !soundOn;
+  for (const id of ['sound','gsound']) { $(id).textContent = soundOn ? '🔊' : '🔇'; $(id).setAttribute('aria-pressed', soundOn); }
+}
+$('sound').onclick = () => { toggleSound(); say(); };
+$('gsound').onclick = () => { toggleSound(); speak(question()); };
+$('back').onclick = goHome; $('gback').onclick = goHome;
+$('find').onclick = () => { $('home').hidden = true; $('game').hidden = false; scrollTo(0,0); round(); };
+$('ask').onclick = () => speak(question());
 $('pic').onclick = () => { animate($('pic'), ['bounce','wiggle','spin'][move++%3]); say(); };
+function goBack(){ if (!$('home').hidden) return false; goHome(); return true; }
 addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (ALPHABET[k] && !e.ctrlKey && !e.metaKey) show(k); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
